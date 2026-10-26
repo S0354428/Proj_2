@@ -40,6 +40,9 @@ void Display(void){
     //Clear screen with background color
     glClear(GL_COLOR_BUFFER_BIT);
 
+    //Worldview window
+    glViewport(0,0,ww,wh);
+
     //Setting white background for viewport
     glColor3f(1.0f, 1.0f, 1.0f);
     glRectf(vxmin,vymin, vxmax, vymax);
