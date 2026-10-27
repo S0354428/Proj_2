@@ -29,19 +29,25 @@ Polygon build_tree(float centerX, float startY){
     //initialize empty tree polygon
     Polygon tree = create_polygon();
 
+//Building full tree in CCW starting respective bottom left of tunk -> bottom 
+//right of trunk -> top right of trunk -> build circle using midpoint -> 
+//connect to top left of trunk -> auto connects to begining vertex (bottom left
+//trunk)
+
     //Bottom left of trunk
-    push_point(&tree, centerX - 150.0f, startY - 30.0f, 1.0f);
+    push_point(&tree, centerX - 300.0f, startY + 400.0f, 1.0f);
 
     //Bottom right of trunk
-    push_point(&tree, centerX + 80.0f, startY - 20.0f, 1.0f);
+    push_point(&tree, centerX - 300.0f, startY + 20.0f, 1.0f);
 
-    //Bottom Concave Notch
-    push_point(&tree, centerX + 110.0f, startY - 10.0f, 1.0f);
+    //top right of trunk / connecting with canopy
+    push_point(&tree, centerX + 200.0f, startY + 150.0f, 1.0f);
+
 
     //Canopy Arc (Midpoint Circle algorithim from Class)
-    float cx = centerX + 150.0f;
-    float cy = startY + 150.0f;
-    int radius = 120;
+    float cx = centerX + 250.0f;
+    float cy = startY + 225.0f;
+    int radius = 250;
 
     int x = 0;
     int y = radius;
@@ -68,7 +74,19 @@ Polygon build_tree(float centerX, float startY){
 
     }
 
-    //Apply circle ocatant symmetry
+    //Apply circle ocatant symmetry, but added vertex ccw for proper building
+   // Octant 6: (-x, -y)
+   for (int i = count - 1; i >= 0; i--){
+           push_point(&tree, cx - octant[i].x, cy - octant[i].y, 1.0f);
+   }
+    // Octant 3: (x, -y) 
+    for (int i = 0; i < count; i++) { 
+        push_point(&tree, cx + octant[i].x, cy - octant[i].y, 1.0f); 
+    }  
+    // Octant 4: (y, -x) 
+    for (int i = count - 1; i >= 0; i--) { 
+        push_point(&tree, cx + octant[i].y, cy - octant[i].x, 1.0f); 
+    }
     //Octant 1: (cy + x, cx + y) 
     for (int i = 0; i < count; i++) { 
         push_point(&tree, cx + octant[i].y, cy + octant[i].x, 1.0f); 
@@ -77,19 +95,15 @@ Polygon build_tree(float centerX, float startY){
     for (int i = count - 1; i >= 0; i--) { 
         push_point(&tree, cx + octant[i].x, cy + octant[i].y, 1.0f); 
     } 
-    // Octant 3: (-x, y) 
-    for (int i = 0; i < count; i++) { 
-        push_point(&tree, cx - octant[i].x, cy + octant[i].y, 1.0f); 
-    } 
-    // Octant 4: (-y, x) 
-    for (int i = count - 1; i >= 0; i--) { 
-        push_point(&tree, cx - octant[i].y, cy + octant[i].x, 1.0f); 
-    } 
 
-    // 5. Top-Left Notch
-    push_point(&tree, centerX + 110.0f, startY + 10.0f, 1.0f);
-    push_point(&tree, centerX + 80.0f, startY + 20.0f, 1.0f);
-    push_point(&tree, centerX - 150.0f, startY + 30.0f, 1.0f);
+    // Octanct 5: (-x,y)
+   for (int i = 0; i < count; i++){
+           push_point(&tree, cx - octant[i].x, cy + octant[i].y, 1.0f);
+   }
+
+    //top left of trunk / connecting canopy with trunk
+    push_point(&tree, centerX + 200.0f, startY + 290.0f, 1.0f);
+ 
 
     return tree;
 }
