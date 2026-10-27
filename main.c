@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 #include <GL/glut.h>
+#include "vertex.h"
 
 //Global variables
 //Graphics window width and height
@@ -20,6 +21,9 @@ int vymax = 900;
 int vw = 800;
 int vh = 800;
 
+//Initializing dynamic tree polygon
+Polygon myTree;
+
 void MyInit(void){
 
     //Black Graphics Window color, RGBalpha
@@ -33,6 +37,8 @@ void MyInit(void){
     glLoadIdentity();
     gluOrtho2D(0.0, (GLdouble)ww, 0.0, (GLdouble)wh);
 
+    //Build Tree
+    myTree = build_tree(500.0f, 250.0f);
 }
 
 void Display(void){
@@ -49,6 +55,22 @@ void Display(void){
 
     //Setting up our viewport window
     glViewport(vxmin, vymin, vw, vh);
+
+    //Draw treee with black outline
+    if(myTree.vertices != NULL & myTree.count > 0){
+        //black tree outline
+        glColor3f(0.0f, 0.0f, 0.0f);
+        glLineWidth(2.0f);
+
+        glBegin(GL_LINE_LOOP);
+        for(int i = 0; i < myTree.count; i++){
+            //using homogenous w
+            float drawX = myTree.vertices[i].x / myTree.vertices[i].w;
+            float drawY = myTree.vertices[i].y / myTree.vertices[i].w;
+            glVertex2f(drawX, drawY);
+        }
+        glEnd();
+    }
 
     glutSwapBuffers();
 
