@@ -20,7 +20,7 @@ typedef struct{
 } Polygon;
 
 //memory handling
-Polygon creat_polygon(void);
+Polygon create_polygon(void);
 void push_point(Polygon *p, float x, float y, float w);
 void free_polygon(Polygon *p);
 

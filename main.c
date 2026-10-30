@@ -5,8 +5,10 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <GL/glut.h>
 #include "vertex.h"
+#include "transformations.h"
 
 //Global variables
 //Graphics window width and height
@@ -21,9 +23,28 @@ int vymax = 900;
 int vw = 800;
 int vh = 800;
 
+//Global Variables for Transformation
+int FILL = 0;
+int TES = 0;
+int RES = 0; 
+float rotation = 0.0f;
+float scale = 1.0f;
+
 //Initializing dynamic tree polygon
 Polygon myTree;
 
+//Keyboard function
+void keyboard(unsigned char key, int x, int y){
+    switch(key) {
+        case 's';
+
+    }
+}
+
+//Mouse funciton
+void mouse(int button, int state, int x, int y){
+    if(button == GLUT_DOWN && state == GLUT_DOWN)
+}
 void MyInit(void){
 
     //Black Graphics Window color, RGBalpha

@@ -35,17 +35,17 @@ Polygon build_tree(float centerX, float startY){
 //trunk)
 
     //Bottom left of trunk
-    push_point(&tree, centerX - 300.0f, startY + 400.0f, 1.0f);
+    push_point(&tree, centerX - 350.0f, startY + 400.0f, 1.0f);
 
     //Bottom right of trunk
-    push_point(&tree, centerX - 300.0f, startY + 20.0f, 1.0f);
+    push_point(&tree, centerX - 350.0f, startY + 20.0f, 1.0f);
 
     //top right of trunk / connecting with canopy
-    push_point(&tree, centerX + 200.0f, startY + 150.0f, 1.0f);
+    push_point(&tree, centerX + 150.0f, startY + 150.0f, 1.0f);
 
 
     //Canopy Arc (Midpoint Circle algorithim from Class)
-    float cx = centerX + 250.0f;
+    float cx = centerX + 200.0f;
     float cy = startY + 225.0f;
     int radius = 250;
 
@@ -102,7 +102,7 @@ Polygon build_tree(float centerX, float startY){
    }
 
     //top left of trunk / connecting canopy with trunk
-    push_point(&tree, centerX + 200.0f, startY + 290.0f, 1.0f);
+    push_point(&tree, centerX + 150.0f, startY + 290.0f, 1.0f);
  
 
     return tree;
