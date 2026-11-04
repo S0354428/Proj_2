@@ -18,9 +18,9 @@ typedef struct{
 //Function prototypes
 TriangleList create_triangle_list(void);
 void push_triangle(TriangleList *list, Point p0, Point p1, Point p2);
-void free_triangle(TriangleList *list);
+void free_triangle_list(TriangleList *list);
 
 //Earclipping
-TriangleList tessellate(const Polygon *poly);
+TriangleList tessellate_polygon(const Polygon *poly);
 
 #endif

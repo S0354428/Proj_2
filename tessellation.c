@@ -19,7 +19,7 @@ void push_triangle(TriangleList *list, Point p0, Point p1, Point p2){
 	Triangle t;
 	t.v[0] = p0;
 	t.v[1] = p1;
-	t.v[3] = p2;
+	t.v[2] = p2;
 
 	list->triangles[list->count - 1] = t;
 }
@@ -101,7 +101,7 @@ TriangleList tessellate_polygon(const Polygon *poly){
 					workVerts[i] = workVerts[i + 1];
 				}
 				vCount--;
-				curr = curr & vCount;
+				curr = (curr + 1) & vCount;
 				loop_check = 0;
 				continue;
 			}

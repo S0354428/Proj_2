@@ -57,8 +57,9 @@ Matrix multiply_matrix(Matrix A, Matrix B){
                  {0.0f, 0.0f, 0.0f}}};
     for(int i = 0; i < 3; i++){
         for(int j = 0; j < 3; j++){
+            C.m[i][j] = 0.0f;
             for(int k = 0; k < 3; k++){
-                C.m[i][j] += A.m[i][j] * B.m[k][j];
+                C.m[i][j] += A.m[i][k] * B.m[k][j];
             }
         }
     }

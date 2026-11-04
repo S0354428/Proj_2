@@ -10,6 +10,7 @@
 #include "vertex.h"
 #include "transformations.h"
 #include "tessellation.h"
+#include "clipping.h"
 
 //Global variables
 //Graphics window width and height
@@ -177,40 +178,73 @@ void Display(void){
     glColor3f(1.0f, 1.0f, 1.0f);
     glRectf(vxmin,vymin, vxmax, vymax);
 
-    //Setting up our viewport window
-    glViewport(vxmin, vymin, vw, vh);
+    //Center pivot point for rotation(500,500)
+    float pivotX = 500.0f;
+    float pivotY = 500.0f;
+    //Setting point as per your example
+    glBegin(GL_POINTS);
+        glVertex2f(pivotX, pivotY);
+    glEnd();
 
+    //1.)Transform before you clip
     //Working on a new tree to not mess up original
     Polygon tempTree = transform_tree(&myTree, pivotX, pivotY, scale, rotation_angle, is_reflected);
 
-    //Draw tree according to keyboard press
+    //2.) Clip before we tessellate
+    Polygon clippedTree = clip_polygon(&tempTree, vxmin, vxmax, vymin, vymax);
 
-    //If  mode_outline
-    //Draw treee with black outline
-    if(currentMode == MODE_OUTLINE){
-        //black tree outline
-        glColor3f(0.0f, 0.0f, 0.0f);
-        glLineWidth(2.0f);
 
-        glBegin(GL_LINE_LOOP);
-        for(int i = 0; i < myTree.count; i++){
-            //using homogenous w
-            float drawX = myTree.vertices[i].x / myTree.vertices[i].w;
-            float drawY = myTree.vertices[i].y / myTree.vertices[i].w;
-            glVertex2f(drawX, drawY);
+    //3.) Tessellate then render, accodring to key presses
+    if(clippedTree.vertices != NULL && clippedTree.count >= 3){
+
+        //Normal tree outline mode
+        if(currentMode == MODE_OUTLINE){
+            glColor3f(0.0f, 0.0f, 0.0f);
+            glLineWidth(2.0f);
+            glBegin(GL_LINE_LOOP);
+            for(int i = 0; i < clippedTree.count; i++){
+                glVertex2f(clippedTree.vertices[i].x, clippedTree.vertices[i].y);
+            }
+            glEnd();
+        //Ear clipped tessellation
+        }else{
+            //Tessellating our transformed -> clipped tree polygon
+            TriangleList tris = tessellate_polygon(&clippedTree);
+
+            //Filled tessellated tree
+            if(currentMode == MODE_FILLED){
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_TRIANGLES);
+                for(int i =0; i < tris.count; i++){
+                    glVertex2f(tris.triangles[i].v[0].x, tris.triangles[i].v[0].y);                    
+                    glVertex2f(tris.triangles[i].v[1].x, tris.triangles[i].v[1].y);
+                    glVertex2f(tris.triangles[i].v[2].x, tris.triangles[i].v[2].y);
+                }
+                glEnd();
+
+            }
+
+            //Outlined triangles, no fill
+            if(currentMode == MODE_TESSELLATED){
+                for(int i = 0; i<tris.count; i++){
+                    glBegin(GL_LINE_LOOP);
+                    glColor3f(0.0f, 0.0f, 0.0f);
+                    glVertex2f(tris.triangles[i].v[0].x, tris.triangles[i].v[0].y);
+                    glVertex2f(tris.triangles[i].v[1].x, tris.triangles[i].v[1].y);
+                    glVertex2f(tris.triangles[i].v[2].x, tris.triangles[i].v[2].y);
+                    glEnd();
+                }
+            }
+            //freeing triangles
+            free_triangle_list(&tris);
         }
-        glEnd();
-    }else {
-        //Filled tesselated triangle
-        TriangleList triangles = tessellate_polygon();
-
     }
 
-    //Free previous 
-    //Tree manipulatoin using trasnformations.c
+    //freeing temp and clipped trees
+    free_polygon(&tempTree);
+    free_polygon(&clippedTree);
 
-
-
+    //Using double buffers as requested
     glutSwapBuffers();
 
 }
@@ -226,6 +260,10 @@ int main(int argc, char** argv){
     MyInit();
 
     glutDisplayFunc(Display);
+    glutKeyboardFunc(keyboard);
+    glutMouseFunc(mouse);
+    glutIdleFunc(Idle);
+
     glutMainLoop();
 
     return 0;
