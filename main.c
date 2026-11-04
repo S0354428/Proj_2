@@ -9,6 +9,7 @@
 #include <GL/glut.h>
 #include "vertex.h"
 #include "transformations.h"
+#include "tessellation.h"
 
 //Global variables
 //Graphics window width and height
@@ -24,27 +25,129 @@ int vw = 800;
 int vh = 800;
 
 //Global Variables for Transformation
-int FILL = 0;
-int TES = 0;
-int RES = 0; 
-float rotation = 0.0f;
+float rotation_angle = 0.0f;
+float rotation_speed = 0.0f;
 float scale = 1.0f;
+int is_animating = 0;
+int is_reflected = 0;
 
 //Initializing dynamic tree polygon
 Polygon myTree;
 
+//Global variables for setting drawing mode
+typedef enum{
+    //Original tree
+    MODE_OUTLINE,
+    //Filled Tree
+    MODE_FILLED,
+    //Tessellation outline tree
+    MODE_TESSELLATED
+} DrawMode;
+
+DrawMode currentMode = MODE_OUTLINE;
+
 //Keyboard function
 void keyboard(unsigned char key, int x, int y){
     switch(key) {
-        case 's';
+        case 'F':
+        case 'f':
+            //Fill
+            currentMode = MODE_FILLED;
+        break;
+        case 'L':
+        case 'l':
+            //unfilled state
+            currentMode = MODE_OUTLINE;
+        break;
+        case 'T':
+        case 't':
+            //Tesselated
+            currentMode = MODE_TESSELLATED;
+        break;
+        case 'R':
+        case 'r':
+            //Reflection
+            is_reflected = 1;
+        break;
+        case 'S':
+        case 's':
+            //Stop the animation
+            is_animating = 0; 
+        break;
+        case 'I':
+        case 'i':
+            //Return the tree to initial position
+            is_animating = 0;
+            rotation_angle = 0.0f;
+            rotation_speed = 0.0f;
+            scale = 1.0f;
+            is_reflected = 0;
+        break;
+        case 'Q':
+        case 'q':
+            //exit the program
+            exit(0);
+        break;
+        default:
+            printf("Invalid Input");
 
     }
+    glutPostRedisplay(); 
 }
 
 //Mouse funciton
 void mouse(int button, int state, int x, int y){
-    if(button == GLUT_DOWN && state == GLUT_DOWN)
+    if(state != GLUT_DOWN){
+        return;
+    }
+    //convert Y's
+    int glY = wh -y;
+
+    //Check to see if click is within viewport window
+    if(x >= vxmin && x <= vxmax && glY >= vymin && glY <= vymax){
+        //begin animation
+        is_animating = 1;
+
+        if(button == GLUT_LEFT_BUTTON){
+            //Increment rotation by 1
+            if(rotation_speed < 10.0f){
+                rotation_speed += 1.0f;
+            }else if (button == GLUT_RIGHT_BUTTON){
+                //Decrement rotation speed by 1
+                if(rotation_speed > -10.0f){
+                    rotation_speed -= 1.0f;
+                }
+            }
+        }else {
+            //click is outside the viewport - we scale
+            if(button == GLUT_LEFT_BUTTON){
+                scale *= 1.05f;
+            }else if (button == GLUT_RIGHT_BUTTON){
+                scale *= 0.95f;
+            }
+        }
+    }
+
+    glutPostRedisplay();
 }
+
+//Idle func
+void Idle(void){
+    if(is_animating){
+        rotation_angle += rotation_speed;
+
+        //angle between 0-360
+        if(rotation_angle >= 360.0f){
+            rotation_angle -= 360.0f;
+        }
+        if(rotation_angle < 0.0f){
+            rotation_angle += 360.0f;
+        }
+
+        glutPostRedisplay();
+    }
+}
+
 void MyInit(void){
 
     //Black Graphics Window color, RGBalpha
@@ -77,8 +180,14 @@ void Display(void){
     //Setting up our viewport window
     glViewport(vxmin, vymin, vw, vh);
 
+    //Working on a new tree to not mess up original
+    Polygon tempTree = transform_tree(&myTree, pivotX, pivotY, scale, rotation_angle, is_reflected);
+
+    //Draw tree according to keyboard press
+
+    //If  mode_outline
     //Draw treee with black outline
-    if(myTree.vertices != NULL & myTree.count > 0){
+    if(currentMode == MODE_OUTLINE){
         //black tree outline
         glColor3f(0.0f, 0.0f, 0.0f);
         glLineWidth(2.0f);
@@ -91,7 +200,16 @@ void Display(void){
             glVertex2f(drawX, drawY);
         }
         glEnd();
+    }else {
+        //Filled tesselated triangle
+        TriangleList triangles = tessellate_polygon();
+
     }
+
+    //Free previous 
+    //Tree manipulatoin using trasnformations.c
+
+
 
     glutSwapBuffers();
 

@@ -3,7 +3,7 @@ CFLAGS = -Wall -g
 LIBS = -lGL -lglut -lGLU -lm
 
 TARGET = tre
-OBJS = main.o vertex.o transformations.o
+OBJS = main.o vertex.o transformations.o tessellation.o
 
 #Default Rule
 all:$(TARGET)
@@ -13,7 +13,7 @@ $(TARGET): $(OBJS)
 	$(CC) $(CGLAGS) -o $(TARGET) $(OBJS) $(LIBS)
 
 #compile main.c
-main.o: main.c vertex.c
+main.o: main.c vertex.c transformations.c tessellation.c
 	$(CC) $(CFLAGS) -c main.c
 
 #Compile vertex.c
@@ -23,6 +23,10 @@ vertex.o: vertex.c vertex.h
 #Compile transformations.c
 transformations.o: transformations.c transformations.h
 	$(CC) $(CFLAGS) -c transformations.c
+
+#Compile tessellation.c
+tessellation.o: tessellation.c tessellation.h
+	$(CC) $(CFLAGS) -c tessellation.c
 
 #Clean up
 clean:

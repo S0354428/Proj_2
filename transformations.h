@@ -21,4 +21,7 @@ Matrix reflect_vertical(void);
 Matrix mutltiply_matrix(Matrix A, Matrix B);
 Polygon transform_polygon(Matrix M, const Polygon *tre);
 
+//Transformation pipeline
+Polygon transform_tree(const Polygon *src, float pivotX, float pivotY, float scale, float angle_degrees, int is_reflected);
+
 #endif

@@ -1,4 +1,5 @@
 #include "transformations.h"
+#include <math.h>
 #include "vertex.h"
 
 static const float PI = 3.1459265358979323846f;
@@ -42,6 +43,7 @@ Matrix rotate_matrix(float angle_degrees){
     return mat;
 }
 
+//Reflect matrix on y
 Matrix reflect_vertical(void){
     Matrix mat = identity_matrix();
     mat.m[0][0] = -1.0f;
@@ -79,4 +81,36 @@ Polygon transform_polygon(Matrix M, const Polygon *tre){
     }
     return out;
 
+}
+
+//Translation pipeline, Pivot -> origin -> operations -> back to pivot
+Polygon transform_tree(const Polygon *src, float pivotX, float pivotY, float scale, float angle_degrees, int is_reflected){
+    //Build our composite transformation matrix
+    //Use an identity matrix
+    Matrix Mat = identity_matrix();
+
+    //Translate pivot to origin
+    Matrix origin = translate_matrix(-pivotX, -pivotY);
+    Mat = multiply_matrix(origin, Mat);
+
+    //Apply verticle reflection if there is one
+    if(is_reflected == 1){
+        Matrix ref = reflect_vertical();
+        Mat = multiply_matrix(ref, Mat);
+    }
+
+    //apply scaling
+    Matrix scale_M = scale_matrix(scale, scale);
+    Mat = multiply_matrix(scale_M, Mat);
+
+    //apply rotation
+    Matrix rotate = rotate_matrix(angle_degrees);
+    Mat = multiply_matrix(rotate, Mat);
+
+    //Translate back to original pivot
+    Matrix original = translate_matrix(pivotX, pivotY);
+    Mat = multiply_matrix(original, Mat);
+
+    //apply the composite matrix to the polygon
+    return transform_polygon(Mat, src);
 }
