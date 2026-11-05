@@ -113,13 +113,15 @@ void mouse(int button, int state, int x, int y){
             //Increment rotation by 1
             if(rotation_speed < 10.0f){
                 rotation_speed += 1.0f;
-            }else if (button == GLUT_RIGHT_BUTTON){
+            }
+        }else if (button == GLUT_RIGHT_BUTTON){
                 //Decrement rotation speed by 1
                 if(rotation_speed > -10.0f){
                     rotation_speed -= 1.0f;
                 }
-            }
-        }else {
+            
+        }
+    }else {
             //click is outside the viewport - we scale
             if(button == GLUT_LEFT_BUTTON){
                 scale *= 1.05f;
@@ -127,7 +129,6 @@ void mouse(int button, int state, int x, int y){
                 scale *= 0.95f;
             }
         }
-    }
 
     glutPostRedisplay();
 }
