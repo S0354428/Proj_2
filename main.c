@@ -67,8 +67,8 @@ void keyboard(unsigned char key, int x, int y){
         break;
         case 'R':
         case 'r':
-            //Reflection
-            is_reflected = 1;
+            //Reflection, allows for multiple flips
+            is_reflected = !is_reflected;
         break;
         case 'S':
         case 's':
@@ -164,7 +164,15 @@ void MyInit(void){
     gluOrtho2D(0.0, (GLdouble)ww, 0.0, (GLdouble)wh);
 
     //Build Tree
-    myTree = build_tree(500.0f, 250.0f);
+    myTree = build_tree(450.0f, 250.0f);
+}
+
+//Bitmapping function
+void drawString(GLuint x, GLuint y, void *font, const char* string){
+    const char *c;
+    glRasterPos2i(x, y);
+    for(c=string; *c!='\0';c++)
+        glutBitmapCharacter(font, *c);
 }
 
 void Display(void){
@@ -174,6 +182,12 @@ void Display(void){
 
     //Worldview window
     glViewport(0,0,ww,wh);
+    
+    //Variables for bitmapping
+    char charString[40];
+    sprintf(charString, "Rotation Angle: %6.2f", rotation_angle);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    drawString(15, 10, GLUT_BITMAP_HELVETICA_12, charString);
 
     //Setting white background for viewport
     glColor3f(1.0f, 1.0f, 1.0f);
@@ -264,6 +278,22 @@ int main(int argc, char** argv){
     glutKeyboardFunc(keyboard);
     glutMouseFunc(mouse);
     glutIdleFunc(Idle);
+
+    //Commands list
+    printf("Commands for 2D Transformation and Clipping Program\n");
+    printf("F / f = Filled Tree\n");
+    printf("T / t = Unfilled Tessellated Tree\n");
+    printf("L / l = Unfilled Tree\n");
+    printf("R / r = Reflect Image About Vertical Axis\n");
+    printf("S / s = Stop Animation\n");
+    printf("I / i = Stop any animation and return tree to initial position\n");
+    printf("Q / q = Exit Program\n");
+    printf("Left mouse click within viewport = Increment CCW rotation\n");
+    printf("Right mouse click within viewport = Decrement CCW rotation\n");
+    printf("Left mouse click outside viewport = Increase Scale by 10\%\n");
+    printf("Right mouse click outside viewport = Decrease Scale by 10\%\n");
+    fflush(stdout);
+
 
     glutMainLoop();
 
