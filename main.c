@@ -228,7 +228,7 @@ void Display(void){
 
             //Filled tessellated tree
             if(currentMode == MODE_FILLED){
-                glColor3f(0.0f, 0.0f, 0.0f);
+                glColor3f(1.0f, 0.0f, 0.0f);
                 glBegin(GL_TRIANGLES);
                 for(int i =0; i < tris.count; i++){
                     glVertex2f(tris.triangles[i].v[0].x, tris.triangles[i].v[0].y);                    
@@ -243,7 +243,7 @@ void Display(void){
             if(currentMode == MODE_TESSELLATED){
                 for(int i = 0; i<tris.count; i++){
                     glBegin(GL_LINE_LOOP);
-                    glColor3f(0.0f, 0.0f, 0.0f);
+                    glColor3f(1.0f, 0.0f, 0.0f);
                     glVertex2f(tris.triangles[i].v[0].x, tris.triangles[i].v[0].y);
                     glVertex2f(tris.triangles[i].v[1].x, tris.triangles[i].v[1].y);
                     glVertex2f(tris.triangles[i].v[2].x, tris.triangles[i].v[2].y);

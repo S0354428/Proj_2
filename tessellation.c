@@ -101,7 +101,7 @@ TriangleList tessellate_polygon(const Polygon *poly){
 					workVerts[i] = workVerts[i + 1];
 				}
 				vCount--;
-				curr = (curr + 1) & vCount;
+				curr = (curr+1) % vCount;
 				loop_check = 0;
 				continue;
 			}
