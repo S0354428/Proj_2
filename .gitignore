@@ -1,1 +1,8 @@
 main
+
+#ignore object files
+*.o
+
+#Ignore exectuables 
+tre
+
