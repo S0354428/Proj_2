@@ -89,9 +89,6 @@ void keyboard(unsigned char key, int x, int y){
             //exit the program
             exit(0);
         break;
-        default:
-            printf("Invalid Input");
-
     }
     glutPostRedisplay(); 
 }
@@ -290,8 +287,8 @@ int main(int argc, char** argv){
     printf("Q / q = Exit Program\n");
     printf("Left mouse click within viewport = Increment CCW rotation\n");
     printf("Right mouse click within viewport = Decrement CCW rotation\n");
-    printf("Left mouse click outside viewport = Increase Scale by 10\%\n");
-    printf("Right mouse click outside viewport = Decrease Scale by 10\%\n");
+    printf("Left mouse click outside viewport = Increase Scale by 05%%\n");
+    printf("Right mouse click outside viewport = Decrease Scale by 05%%\n");
     fflush(stdout);
 
 

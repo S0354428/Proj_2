@@ -33,11 +33,15 @@ void free_triangle_list(TriangleList *list){
 
 //Cross product for CCW check
 static float cross_product(Point pPrev, Point pCurr, Point pNext){
-	float l1x = pPrev.x - pCurr.x;
-	float l1y = pPrev.y - pCurr.y;
+    //Vector 1, edge from prev-> curr
+	float l1x = pCurr.x - pPrev.x;
+	float l1y = pCurr.y - pPrev.y;
+
+    //Vector 2, edge from curr->next
 	float l2x = pNext.x - pCurr.x;
 	float l2y = pNext.y - pCurr.y;
 
+    //z
 	return (l1x * l2y) - (l1y * l2x);
 }
 
@@ -80,7 +84,7 @@ TriangleList tessellate_polygon(const Polygon *poly){
 		//1.) Check CCW winding
 		float zCross = cross_product(pPrev, pCurr, pNext);
 
-		if(zCross < 0.0f){
+		if(zCross > 0.0f){
 			//2.) Check to see if any other vertex is insiide our prev curr next triangle
 			int isEar = 1;
 			for(int i = 0; i < vCount; i++){
@@ -101,7 +105,7 @@ TriangleList tessellate_polygon(const Polygon *poly){
 					workVerts[i] = workVerts[i + 1];
 				}
 				vCount--;
-				curr = (curr+1) % vCount;
+				curr = (prev + vCount) % vCount;
 				loop_check = 0;
 				continue;
 			}

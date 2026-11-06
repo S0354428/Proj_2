@@ -2,7 +2,7 @@
 #include <math.h>
 #include "vertex.h"
 
-static const float PI = 3.1459265358979323846f;
+static const float PI = 3.14159265358979323846f;
 
 //Identity Matrix
 Matrix identity_matrix(void){

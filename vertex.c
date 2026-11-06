@@ -11,6 +11,10 @@ Polygon create_polygon(void){
 
 //Expand polygon dynamically
 void push_point(Polygon *p, float x, float y, float w){
+    //Checking against overlapping vertices that were breaking my tessellation
+    if(p->count > 0 && p->vertices[p->count - 1].x == x && p->vertices[p->count-1].y == y){
+        return;
+    }
     p->count++;
     p->vertices = (Point*) realloc(p->vertices, p->count * sizeof(Point));
     p->vertices[p->count - 1] = (Point){x, y, w};
